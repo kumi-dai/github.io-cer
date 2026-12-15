@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f6fb">
+<title>ファミリーボード｜家族予定・車予約</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --surface:#fff; --ink:#182230; --muted:#748094; --line:#e7ebf2;
+    --primary:#465bd7; --primary-soft:#edf0ff; --green:#16866b; --green-soft:#e8f6f1;
+    --orange:#b96d21; --orange-soft:#fff3e6; --red:#c44b55; --red-soft:#fff0f1;
+    --shadow:0 8px 28px rgba(36,49,78,.07); --radius:20px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif; -webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  .app{max-width:760px;margin:0 auto;min-height:100dvh;padding:0 16px 104px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 13px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#5268e8,#7d8df2);display:grid;place-items:center;color:white;font-size:20px;box-shadow:0 5px 14px rgba(70,91,215,.24)}
+  .brand-title{font-size:17px;font-weight:800;letter-spacing:.01em}
+  .brand-sub{font-size:10px;color:var(--muted);margin-top:1px;letter-spacing:.1em}
+  .icon-btn{border:1px solid var(--line);background:white;border-radius:13px;width:42px;height:42px;display:grid;place-items:center;color:#526077;font-size:18px}
+  .hero{background:linear-gradient(120deg,#465bd7,#7384ed);color:white;border-radius:24px;padding:20px 19px;margin:2px 0 17px;box-shadow:0 12px 28px rgba(70,91,215,.18);position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid rgba(255,255,255,.16);border-radius:50%;right:-48px;top:-83px;box-shadow:0 0 0 22px rgba(255,255,255,.045),0 0 0 46px rgba(255,255,255,.035)}
+  .hero-row{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+  .eyebrow{font-size:11px;opacity:.82;letter-spacing:.08em}
+  .hero-date{font-size:23px;font-weight:800;margin-top:5px;letter-spacing:.02em}
+  .hero-count{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 11px;text-align:center;min-width:66px}
+  .hero-count strong{font-size:21px;display:block;line-height:1.1}.hero-count span{font-size:10px;opacity:.85}
+  .hero-foot{font-size:11px;opacity:.86;margin-top:12px;position:relative;z-index:1}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;background:#e9edf5;border-radius:15px;padding:5px;margin-bottom:17px}
+  .tab{border:0;background:transparent;color:#69758a;padding:11px 8px;border-radius:11px;font-weight:700;font-size:13px;transition:.15s}
+  .tab.active{background:white;color:var(--primary);box-shadow:0 2px 8px rgba(35,49,80,.08)}
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 11px}
+  .section-title{font-size:15px;font-weight:800}.section-note{font-size:11px;color:var(--muted)}
+  .month-card,.panel{background:var(--surface);border:1px solid rgba(226,231,240,.8);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .month-card{padding:15px 13px 12px}
+  .month-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .month-label{font-size:15px;font-weight:800}
+  .month-arrows{display:flex;gap:7px}.month-arrows button{border:1px solid var(--line);background:#fff;border-radius:9px;width:30px;height:30px;color:#59667b;font-size:15px}
+  .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+  .weekday{font-size:10px;color:#98a1b1;padding:6px 0 7px;font-weight:700}
+  .weekday:first-child{color:#df777c}.weekday:last-child{color:#6f8bd8}
+  .day{height:43px;border:0;background:transparent;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#344052;font-size:12px;position:relative}
+  .day.muted{color:#c2c8d2}.day.today .day-num{font-weight:900;color:var(--primary)}
+  .day.selected{background:var(--primary);color:white;font-weight:800}.day.selected .day-num{color:white}
+  .day-dots{display:flex;gap:2px;height:4px}.dot{width:4px;height:4px;border-radius:50%;background:#8b9af0}.day.selected .dot{background:white}
+  .day-num{line-height:1}
+  .selected-strip{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
+  .selected-date{font-size:15px;font-weight:800}.selected-date small{font-size:11px;color:var(--muted);font-weight:500;margin-left:5px}
+  .text-btn{border:0;background:none;color:var(--primary);font-size:11px;font-weight:700;padding:5px}
+  .calendar-legend{display:flex;justify-content:center;gap:18px;padding:11px 0 1px;color:var(--muted);font-size:10px}
+  .shift-toolbar{display:flex;gap:8px;margin:0 0 12px}
+  .shift-toolbar button{flex:1}
+  .shift-calendar .day{height:58px;justify-content:flex-start;padding-top:8px;gap:5px}
+  .shift-day-dots{height:8px;display:flex;align-items:center;justify-content:center;gap:3px}
+  .shift-day-dots i{width:6px;height:6px;border-radius:50%;display:block}
+  .shift-day-count{font-size:8px;color:#7d8797;line-height:1}
+  .day.selected .shift-day-count{color:#fff}
+  .shift-calendar-help{font-size:10px;color:var(--muted);text-align:center;margin-top:10px}
+  .shift-member-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:7px 13px;margin-top:10px}
+  .shift-member-legend span{display:inline-flex;align-items:center;gap:5px;font-size:9px;color:#68758a}
+  .shift-member-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .shift-day-list{display:flex;flex-direction:column;gap:9px}
+  .shift-row{display:flex;align-items:flex-start;gap:10px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px}
+  .shift-avatar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:12px;font-weight:900;flex:none}
+  .shift-row-main{flex:1;min-width:0}
+  .shift-row-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .shift-member-name{font-size:12px;font-weight:900}
+  .shift-pattern-pill{font-size:10px;font-weight:800;border-radius:8px;padding:4px 8px;background:#edf0ff;color:#485bd1}
+  .shift-row-time{font-size:11px;color:#657187;margin-top:5px;font-variant-numeric:tabular-nums}
+  .shift-row-note{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.5;overflow-wrap:anywhere}
+  .shift-row-actions{display:flex;gap:6px;flex:none}
+  .shift-row-actions button{border:0;background:transparent;color:#8792a5;font-size:11px;padding:4px}
+  .shift-pattern-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .shift-pattern-item{display:flex;align-items:center;gap:10px;background:#fbfcff;border:1px solid var(--line);border-radius:13px;padding:11px}
+  .shift-pattern-main{flex:1;min-width:0}
+  .shift-pattern-name{font-size:12px;font-weight:850}
+  .shift-pattern-time{font-size:10px;color:var(--muted);margin-top:3px}
+  .shift-pattern-actions{display:flex;gap:5px}
+  .shift-pattern-actions button{border:0;background:transparent;color:#718098;font-size:11px;padding:5px}
+  .shift-date-picker .day{height:42px;border:1px solid transparent}
+  .shift-date-picker .day.shift-date-selected{background:var(--primary-soft);border-color:#cbd3ff;color:var(--primary);font-weight:900}
+  .shift-date-picker .day.shift-date-selected .day-num{color:var(--primary)}
+  .shift-selected-summary{font-size:11px;font-weight:800;color:var(--primary);background:var(--primary-soft);border-radius:10px;padding:9px 11px;margin:10px 0 13px}
+  .shift-modal-note{font-size:10px;line-height:1.6;color:var(--muted);margin:-3px 0 12px}
+  @media(max-width:380px){.tabs .tab{font-size:11px;padding-left:4px;padding-right:4px}.shift-calendar .day{height:53px}.shift-day-dots i{width:5px;height:5px}}
+  .calendar-legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%}
+  .legend-dot.event-dot{background:#8b9af0}
+  .legend-dot.car-dot{background:#35a58a}
+  .selected-car-section{margin-bottom:18px}
+  .selected-car-head{margin-top:7px;margin-bottom:9px}
+  .selected-car-list .reservation{padding:12px 13px}
+  .selected-car-list .empty-state{padding:16px 12px}
+  .family-events-head{margin-top:19px}
+  .member-list{display:flex;flex-direction:column;gap:9px}
+  .member-card{background:white;border:1px solid var(--line);border-radius:16px;padding:12px 13px;box-shadow:0 3px 12px rgba(32,45,70,.025)}
+  .member-top{display:flex;align-items:center;gap:10px}
+  .avatar{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:14px;font-weight:800;flex:none}
+  .member-name{font-size:13px;font-weight:800;flex:1}
+  .member-name-button{border:0;background:transparent;text-align:left;padding:0;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+  .member-name-button:focus-visible{outline:2px solid var(--primary);outline-offset:3px;border-radius:5px}
+  .member-open-hint{font-size:10px;color:var(--primary);font-weight:700;white-space:nowrap}
+  .member-detail-modal{max-height:88dvh}
+  .member-detail-intro{font-size:11px;color:var(--muted);line-height:1.6;margin:-6px 0 13px}
+  .member-detail-summary{display:flex;gap:8px;margin-bottom:12px}
+  .member-detail-summary span{background:#f2f4f9;border-radius:10px;padding:7px 10px;font-size:11px;color:#647187}
+  .member-detail-list{display:flex;flex-direction:column;gap:9px}
+  .member-detail-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+  .member-detail-item-top{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+  .member-detail-date{font-size:12px;font-weight:800;flex:1;min-width:120px}
+  .member-detail-time{font-size:11px;color:#67748a;font-variant-numeric:tabular-nums}
+  .member-detail-type{font-size:10px;font-weight:800;border-radius:7px;padding:4px 7px;background:#edf0ff;color:#485bd1}
+  .member-detail-type.car{background:#e9f6f1;color:#16866b}
+  .member-detail-title{font-size:13px;font-weight:800;line-height:1.5;overflow-wrap:anywhere}
+  .member-detail-sub{font-size:11px;color:var(--muted);line-height:1.6;margin-top:4px;overflow-wrap:anywhere}
+  .member-detail-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:8px}
+  .member-detail-actions button{border:0;background:transparent;color:#78859a;font-size:11px;padding:4px}
+  .event-count{font-size:10px;color:var(--muted);background:#f3f5f9;border-radius:99px;padding:4px 8px}
+  .event-list{margin:10px 0 0 44px;display:flex;flex-direction:column;gap:7px}
+  .event-row{display:flex;gap:9px;align-items:flex-start;padding-top:7px;border-top:1px solid #f0f2f6}
+  .event-time{font-size:10px;color:#7c879a;min-width:77px;padding-top:2px;font-variant-numeric:tabular-nums}
+  .event-info{min-width:0;flex:1}.event-title{font-size:12px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}.event-place{font-size:10px;color:var(--muted);margin-top:2px}
+  .mini-actions{display:flex;gap:3px}.mini-actions button{border:0;background:transparent;color:#9aa4b4;padding:2px 4px;font-size:12px}
+  .empty-member{margin:9px 0 0 44px;color:#a1aaba;font-size:11px}
+  .empty-state{background:#fff;border:1px dashed #dce2ec;border-radius:17px;padding:23px 15px;text-align:center;color:var(--muted);font-size:12px;line-height:1.7}
+  .empty-icon{font-size:25px;margin-bottom:7px}
+  .fab{position:fixed;right:max(20px,calc((100vw - 720px)/2));bottom:calc(82px + env(safe-area-inset-bottom));width:56px;height:56px;border:0;border-radius:19px;background:var(--primary);color:white;font-size:26px;box-shadow:0 9px 22px rgba(70,91,215,.3);z-index:10}
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:9;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+  .bottom-inner{width:100%;max-width:720px;display:flex;justify-content:space-around}
+  .nav-item{border:0;background:transparent;color:#909bad;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;min-width:78px;padding:2px}
+  .nav-item .nav-icon{font-size:19px;line-height:1.1}.nav-item.active{color:var(--primary);font-weight:800}
+  .car-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .car-card{border-radius:17px;padding:13px;background:white;border:1px solid var(--line);box-shadow:var(--shadow);min-width:0}
+  .car-top{display:flex;align-items:center;gap:8px}.car-icon{font-size:22px}.car-name{font-size:14px;font-weight:800}.car-meta{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .car-number{font-size:21px;font-weight:900;margin-top:8px;color:var(--primary)}.car-number small{font-size:10px;color:var(--muted);font-weight:600;margin-left:3px}
+  .filter-row{display:flex;gap:7px;overflow:auto;padding-bottom:3px}.filter-chip{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:99px;padding:7px 12px;color:#758197;font-size:11px;font-weight:700}.filter-chip.active{background:var(--primary-soft);border-color:#dce1ff;color:var(--primary)}
+  .reservation-list{display:flex;flex-direction:column;gap:9px}
+  .reservation{background:white;border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 3px 12px rgba(32,45,70,.025)}
+  .reservation-top{display:flex;align-items:center;gap:8px}.car-pill{font-size:10px;font-weight:800;border-radius:8px;padding:5px 8px;background:#edf0ff;color:#485bd1}.car-pill.shuttle{background:#e9f6f1;color:#16866b}.res-date{font-size:12px;font-weight:800;flex:1}.res-time{font-size:11px;color:#67748a;font-variant-numeric:tabular-nums}
+  .res-reason{font-size:13px;font-weight:750;margin-top:10px;overflow-wrap:anywhere}.res-detail{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.6}.res-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px solid #f0f2f6}.res-person{font-size:10px;color:#778398}.res-actions{display:flex;gap:10px}.res-actions button{border:0;background:transparent;color:#8792a5;font-size:11px;padding:3px}
+  .notice{font-size:10px;line-height:1.6;color:#8993a4;background:#f0f3f8;border-radius:12px;padding:10px 12px;margin:15px 0}
+  .hidden{display:none!important}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(25,34,51,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center;padding:0}
+  .modal{width:100%;max-width:600px;max-height:92dvh;overflow:auto;background:white;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -12px 45px rgba(20,30,50,.18)}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.modal-title{font-size:17px;font-weight:900}.close-btn{width:32px;height:32px;border:0;border-radius:10px;background:#f1f3f7;color:#67748a;font-size:18px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:800;color:#657187}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe4ed;background:#fbfcfe;border-radius:12px;padding:12px 11px;color:var(--ink);outline:none;font-size:14px;min-width:0}.field textarea{min-height:72px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:#8996ee;box-shadow:0 0 0 3px rgba(70,91,215,.09)}
+  .combined-options{display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:15px}
+  .combined-option{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fbfcff;font-size:12px;font-weight:800;color:#40506a}
+  .combined-option input{width:18px;height:18px;accent-color:var(--primary);flex:none}
+  .combined-help{font-size:10px;color:var(--muted);line-height:1.6;margin:-5px 1px 14px}
+  .combined-section{border:1px solid var(--line);border-radius:15px;padding:13px 12px 2px;margin:12px 0;background:#fff}
+  .combined-section-title{font-size:12px;font-weight:900;margin:0 0 11px;display:flex;align-items:center;gap:7px}
+  .combined-section-title .section-mark{width:7px;height:7px;border-radius:50%;background:#8b9af0}
+  .combined-section.car-section .section-mark{background:#35a58a}
+  .primary-btn{width:100%;border:0;border-radius:13px;padding:14px;background:var(--primary);color:white;font-size:13px;font-weight:850;margin-top:4px;box-shadow:0 5px 14px rgba(70,91,215,.16)}
+  .danger-btn{border:1px solid #f0d6d8;border-radius:11px;background:var(--red-soft);color:var(--red);padding:9px 12px;font-size:11px;font-weight:800}
+  .secondary-btn{border:1px solid var(--line);border-radius:11px;background:white;color:#657187;padding:9px 12px;font-size:11px;font-weight:800}
+  .settings-list{display:flex;flex-direction:column;gap:10px}.settings-member{display:grid;grid-template-columns:32px 1fr;gap:9px;align-items:center}.settings-member input{width:100%;border:1px solid #dfe4ed;border-radius:10px;padding:10px;font-size:13px}
+  .share-actions{display:flex;gap:8px;margin-top:12px}.share-actions button{flex:1}
+  .toast{position:fixed;left:50%;bottom:calc(95px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#202a3b;color:white;border-radius:99px;padding:10px 16px;font-size:11px;z-index:50;box-shadow:0 5px 16px rgba(0,0,0,.18);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+  @media(min-width:600px){.app{padding-left:22px;padding-right:22px}.modal-backdrop{align-items:center;padding:20px}.modal{border-radius:24px;max-height:88dvh}.fab{bottom:28px}.bottom-nav{display:none}.app{padding-bottom:36px}}
+  @media(max-width:380px){.app{padding-left:11px;padding-right:11px}.hero{padding:17px}.day{height:39px}.car-card{padding:10px}.event-list{margin-left:39px}.empty-member{margin-left:39px}.form-grid{gap:8px}}
+
+  .login-view{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px 18px;background:linear-gradient(145deg,#eef1ff,#f4f6fb 55%,#e9f6f1)}
+  .login-panel{width:100%;max-width:420px;background:#fff;border:1px solid #e5e9f2;border-radius:24px;padding:27px 22px;box-shadow:0 14px 44px rgba(36,49,78,.10);text-align:center}
+  .login-logo{width:58px;height:58px;border-radius:19px;margin:0 auto 15px;display:grid;place-items:center;background:linear-gradient(135deg,#5268e8,#7d8df2);color:#fff;font-size:29px;box-shadow:0 7px 18px rgba(70,91,215,.24)}
+  .login-title{font-size:20px;font-weight:900;letter-spacing:.01em}.login-subtitle{font-size:12px;color:#748094;line-height:1.7;margin:8px 0 21px}
+  .google-btn{width:100%;display:flex;justify-content:center;align-items:center;gap:11px;padding:13px 14px;border:1px solid #dfe4ed;border-radius:13px;background:#fff;color:#273244;font-size:13px;font-weight:800;box-shadow:0 2px 7px rgba(30,40,60,.04)}
+  .google-btn:disabled{opacity:.55;cursor:wait}.google-g{font-family:Arial,sans-serif;font-weight:900;font-size:18px;color:#4285f4}
+  .login-status{min-height:36px;margin-top:14px;font-size:11px;line-height:1.65;color:#748094;overflow-wrap:anywhere}.login-status.error{color:#b83e49}
+  .login-logout{margin-top:8px}.account-label{font-size:11px;color:#748094;line-height:1.6;overflow-wrap:anywhere}
+  #appRoot.hidden,#bottomNav.hidden{display:none!important}
+
+</style>
+</head>
+<body>
+<section class="login-view" id="loginView">
+  <div class="login-panel">
+    <div class="login-logo">⌂</div>
+    <div class="login-title">ファミリーボード</div>
+    <div class="login-subtitle">家族の予定・車予約・勤務シフトを<br>家族共通のデータで管理します。</div>
+    <button class="google-btn" id="googleLoginBtn" type="button"><span class="google-g">G</span> Googleアカウントでログイン</button>
+    <div class="login-status" id="loginStatus">家族として登録されたGoogleアカウントでログインしてください。</div>
+    <button class="secondary-btn login-logout hidden" id="loginSignOutBtn" type="button">このアカウントからログアウト</button>
+  </div>
+</section>
+<div class="app hidden" id="appRoot">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">⌂</div>
+      <div><div class="brand-title">ファミリーボード</div><div class="brand-sub">FAMILY SCHEDULE & CAR SHARE</div></div>
+    </div>
+    <button class="icon-btn" id="settingsBtn" aria-label="設定">⚙</button>
+  </header>
+
+  <section class="hero">
+    <div class="hero-row">
+      <div><div class="eyebrow" id="heroEyebrow">FAMILY SCHEDULE</div><div class="hero-date" id="heroDate">--月--日（-）</div></div>
+      <div class="hero-count"><strong id="todayCount">0</strong><span>今日の登録</span></div>
+    </div>
+    <div class="hero-foot" id="heroFoot">家族の予定と車の使用状況をまとめて確認</div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="表示切替">
+    <button class="tab active" id="familyTab" role="tab" aria-selected="true">家族の予定</button>
+    <button class="tab" id="carsTab" role="tab" aria-selected="false">車の予約</button>
+    <button class="tab" id="shiftTab" role="tab" aria-selected="false">シフト</button>
+  </div>
+
+  <main>
+    <section id="familyView">
+      <div class="section-head"><div class="section-title">カレンダー</div><div class="section-note">日付をタップして家族の予定・車予約を確認</div></div>
+      <div class="month-card">
+        <div class="month-head"><div class="month-label" id="monthLabel">2026年12月</div><div class="month-arrows"><button id="prevMonth" aria-label="前の月">‹</button><button id="nextMonth" aria-label="次の月">›</button></div></div>
+        <div class="calendar" id="calendar"></div>
+        <div class="calendar-legend" aria-label="カレンダーの表示説明">
+          <span><i class="legend-dot event-dot"></i>家族の予定</span>
+          <span><i class="legend-dot car-dot"></i>車の予約</span>
+        </div>
+      </div>
+      <div class="selected-strip"><div class="selected-date" id="selectedDateLabel">今日の予定</div><button class="text-btn" id="backToday">今日に戻る</button></div>
+      <section class="selected-car-section" aria-labelledby="selectedCarTitle">
+        <div class="section-head selected-car-head">
+          <div class="section-title" id="selectedCarTitle">この日の車予約</div>
+          <div class="section-note" id="selectedCarCount">0件</div>
+        </div>
+        <div class="reservation-list" id="selectedCarReservations"></div>
+      </section>
+      <div class="section-head family-events-head"><div class="section-title">家族の予定</div><div class="section-note">家族ごとに表示</div></div>
+      <div class="member-list" id="memberList"></div>
+    </section>
+
+    <section id="carsView" class="hidden">
+      <div class="section-head"><div class="section-title">車の使用状況</div><div class="section-note">予約の重複は自動チェック</div></div>
+      <div class="car-summary" id="carSummary"></div>
+      <div class="section-head"><div class="section-title">予約一覧</div><div class="section-note">利用予定順</div></div>
+      <div class="filter-row" id="carFilters">
+        <button class="filter-chip active" data-filter="all">すべて</button>
+        <button class="filter-chip" data-filter="ソリオ">ソリオ</button>
+        <button class="filter-chip" data-filter="シャトル">シャトル</button>
+      </div>
+      <div style="height:11px"></div>
+      <div class="reservation-list" id="reservationList"></div>
+      <div class="notice">※ 同じ車の予約時間が重なる場合は登録できません。返却・終了時刻も入力してください。</div>
+    </section>
+
+    <section id="shiftView" class="hidden">
+      <div class="section-head"><div class="section-title">家族のシフトカレンダー</div><div class="section-note">予定カレンダーとは別管理</div></div>
+      <div class="shift-toolbar">
+        <button class="secondary-btn" id="manageShiftPatterns" type="button">シフトパターン管理</button>
+        <button class="primary-btn" id="addShiftBtn" type="button" style="margin-top:0">＋ シフトを登録</button>
+      </div>
+      <div class="notice" id="shiftPatternHint">最初に「シフトパターン管理」から、早番・遅番・夜勤・休みなど、よく使う勤務パターンを登録してください。一度登録すれば、次回から家族・パターン・複数の日付を選ぶだけで入力できます。</div>
+      <div class="month-card">
+        <div class="month-head">
+          <div class="month-label" id="shiftMonthLabel">2026年12月</div>
+          <div class="month-arrows"><button id="shiftPrevMonth" aria-label="前の月">‹</button><button id="shiftNextMonth" aria-label="次の月">›</button></div>
+        </div>
+        <div class="calendar shift-calendar" id="shiftCalendar"></div>
+        <div class="shift-calendar-help">日付の下の色付き点は、シフトが登録されている家族を示します。日付をタップすると詳細を確認できます。</div>
+        <div class="shift-member-legend" id="shiftMemberLegend"></div>
+      </div>
+      <div class="selected-strip"><div class="selected-date" id="shiftSelectedDateLabel">今日のシフト</div><button class="text-btn" id="shiftBackToday">今日に戻る</button></div>
+      <div class="shift-day-list" id="shiftDayList"></div>
+    </section>
+  </main>
+  <button class="fab" id="addBtn" aria-label="新しく追加">＋</button>
+</div>
+
+<nav class="bottom-nav hidden" id="bottomNav" aria-label="メインメニュー"><div class="bottom-inner">
+  <button class="nav-item active" id="navFamily"><span class="nav-icon">▦</span><span>家族の予定</span></button>
+  <button class="nav-item" id="navCars"><span class="nav-icon">🚙</span><span>車の予約</span></button>
+  <button class="nav-item" id="navShift"><span class="nav-icon">▣</span><span>シフト</span></button>
+</div></nav>
+
+<div class="modal-backdrop hidden" id="formBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+    <div class="modal-head"><div class="modal-title" id="formModalTitle">新しく追加</div><button class="close-btn" id="closeForm" aria-label="閉じる">×</button></div>
+    <form id="combinedForm">
+      <div class="form-grid">
+        <div class="field">
+          <label for="combinedDate">日付 *</label>
+          <input id="combinedDate" type="date" required>
+        </div>
+        <div class="field">
+          <label for="combinedMember">家族 *</label>
+          <select id="combinedMember" required></select>
+        </div>
+        <div class="field">
+          <label for="eventStart">開始時刻</label>
+          <input id="eventStart" type="time">
+        </div>
+        <div class="field">
+          <label for="eventEnd">終了時刻</label>
+          <input id="eventEnd" type="time">
+        </div>
+      </div>
+      <div class="combined-help">開始・終了時刻は家族の予定と車の予約で共通です。車を予約する場合も、ここで入力した時間がそのまま利用時間になります。</div>
+
+      <section id="eventFields" class="combined-section">
+        <h3 class="combined-section-title"><i class="section-mark"></i>家族の予定</h3>
+        <div class="form-grid">
+          <div class="field full"><label for="eventTitle">予定 *</label><input id="eventTitle" type="text" maxlength="60" placeholder="例：買い物、病院、部活動" required></div>
+          <div class="field full"><label for="eventPlace">場所・メモ</label><input id="eventPlace" type="text" maxlength="100" placeholder="例：仙台市内、〇〇体育館"></div>
+        </div>
+      </section>
+
+      <div class="combined-options">
+        <label class="combined-option">
+          <input id="includeCar" type="checkbox">
+          <span>この予定に車の予約を追加する</span>
+        </label>
+      </div>
+      <div class="combined-help">車を使用しない場合はチェック不要です。チェックすると、ソリオ・シャトルの選択欄が表示されます。</div>
+
+      <section id="carFields" class="combined-section car-section hidden">
+        <h3 class="combined-section-title"><i class="section-mark"></i>追加する車の予約</h3>
+        <div class="combined-help" style="margin:0 1px 12px">車の利用時間は、上部の予定の開始・終了時刻と同じになります。</div>
+        <div class="form-grid">
+          <div class="field full"><label for="carName">使用する車 *</label><select id="carName"><option value="ソリオ">ソリオ</option><option value="シャトル">シャトル</option></select></div>
+          <div class="field full"><label for="carReason">使用理由 *</label><input id="carReason" type="text" maxlength="100" placeholder="例：通勤、送迎、買い物"></div>
+          <div class="field full"><label for="carDestination">行き先</label><input id="carDestination" type="text" maxlength="80" placeholder="例：仙台市内"></div>
+          <div class="field full"><label for="carMemo">備考</label><textarea id="carMemo" maxlength="200" placeholder="補足事項があれば入力"></textarea></div>
+        </div>
+      </section>
+      <button class="primary-btn" type="submit" id="combinedSave">登録する</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="shiftRegisterBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shiftRegisterTitle">
+    <div class="modal-head"><div class="modal-title" id="shiftRegisterTitle">シフトを一括登録</div><button class="close-btn" id="closeShiftRegister" aria-label="閉じる">×</button></div>
+    <form id="shiftRegisterForm">
+      <div class="form-grid">
+        <div class="field"><label for="shiftMember">家族 *</label><select id="shiftMember" required></select></div>
+        <div class="field"><label for="shiftPattern">シフトパターン *</label><select id="shiftPattern" required></select></div>
+        <div class="field full"><label for="shiftNote">メモ（任意）</label><input id="shiftNote" type="text" maxlength="100" placeholder="例：応援勤務、勤務地など"></div>
+      </div>
+      <div class="section-head" style="margin-top:8px"><div class="section-title">日付を複数選択</div><div class="section-note">タップして選択・解除</div></div>
+      <div class="month-card">
+        <div class="month-head"><div class="month-label" id="shiftPickerMonthLabel"></div><div class="month-arrows"><button type="button" id="shiftPickerPrevMonth" aria-label="前の月">‹</button><button type="button" id="shiftPickerNextMonth" aria-label="次の月">›</button></div></div>
+        <div class="calendar shift-date-picker" id="shiftDatePicker"></div>
+      </div>
+      <div class="shift-selected-summary" id="shiftSelectedSummary">日付が選択されていません</div>
+      <div class="shift-modal-note">選択した複数の日に、同じ家族・同じシフトパターンをまとめて登録します。同じ家族の同じ日に既にシフトがある場合は、新しいパターンに更新します。</div>
+      <button class="primary-btn" type="submit" id="saveShiftRegistration">選択した日付に登録</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="shiftPatternBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shiftPatternTitle">
+    <div class="modal-head"><div class="modal-title" id="shiftPatternTitle">シフトパターン管理</div><button class="close-btn" id="closeShiftPatterns" aria-label="閉じる">×</button></div>
+    <div class="shift-modal-note">よく使う勤務区分を登録しておくと、日付を選ぶだけで簡単にシフトを入力できます。例：早番・遅番・夜勤・休み。時間を空欄にすると時刻なしのパターンになります。パターンを編集・削除しても、すでに登録したシフトの内容は変更されません。</div>
+    <div class="shift-pattern-list" id="shiftPatternList"></div>
+    <button class="primary-btn" id="addShiftPattern" type="button">＋ パターンを追加</button>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="shiftPatternEditBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shiftPatternEditTitle">
+    <div class="modal-head"><div class="modal-title" id="shiftPatternEditTitle">シフトパターンを追加</div><button class="close-btn" id="closeShiftPatternEdit" aria-label="閉じる">×</button></div>
+    <form id="shiftPatternForm">
+      <div class="field"><label for="shiftPatternName">パターン名 *</label><input id="shiftPatternName" type="text" maxlength="24" placeholder="例：早番、遅番、夜勤、休み" required></div>
+      <div class="form-grid">
+        <div class="field"><label for="shiftPatternStart">開始時刻（任意）</label><input id="shiftPatternStart" type="time"></div>
+        <div class="field"><label for="shiftPatternEnd">終了時刻（任意）</label><input id="shiftPatternEnd" type="time"></div>
+      </div>
+      <div class="shift-modal-note">時間を設定しないパターン（例：休み）も登録できます。開始・終了の両方を入力してください。終了時刻が開始時刻より早い場合は翌日終了として表示します。</div>
+      <button class="primary-btn" type="submit" id="saveShiftPattern">パターンを保存</button>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="memberDetailBackdrop">
+  <div class="modal member-detail-modal" role="dialog" aria-modal="true" aria-labelledby="memberDetailTitle">
+    <div class="modal-head">
+      <div class="modal-title" id="memberDetailTitle">個人の予定</div>
+      <button class="close-btn" id="closeMemberDetail" aria-label="閉じる">×</button>
+    </div>
+    <div class="member-detail-intro" id="memberDetailIntro">選択した家族の予定と車の利用履歴を表示します。</div>
+    <div class="member-detail-summary" id="memberDetailSummary"></div>
+    <div class="member-detail-list" id="memberDetailList"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop hidden" id="settingsBackdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-head"><div class="modal-title" id="settingsTitle">家族・データ設定</div><button class="close-btn" id="closeSettings" aria-label="閉じる">×</button></div>
+    <div class="notice" style="margin:0 0 15px;background:#edf0ff;color:#4f5fc5">
+      <div class="account-label" id="currentUserLabel">ログインアカウントを確認しています。</div>
+      <button class="secondary-btn" id="settingsSignOutBtn" type="button" style="margin-top:9px">ログアウト</button>
+    </div>
+    <div class="section-title" style="margin:0 0 10px">家族の名前（5人）</div>
+    <div class="settings-list" id="settingsMembers"></div>
+    <button class="primary-btn" id="saveSettings" type="button">名前を保存する</button>
+    <div class="section-head" style="margin-top:23px"><div class="section-title">データの共有・バックアップ</div></div>
+    <div class="notice" style="margin:0">予定・車予約・シフト・シフトパターン・家族の名前はFirebaseに保存され、ログイン中の家族のスマートフォン間で自動同期されます。JSON形式でバックアップ・読み込みもできます。</div>
+    <div class="share-actions"><button class="secondary-btn" id="exportData" type="button">データを書き出す</button><button class="secondary-btn" id="importDataBtn" type="button">データを読み込む</button></div>
+    <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+    <div class="share-actions"><button class="danger-btn" id="clearData" type="button">予定・予約データを全削除</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  onSnapshot,
+  runTransaction,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+// Firebaseプロジェクト設定（アップロードされたHTMLの設定値を引き継いでいます）
+const firebaseConfig = {
+  apiKey: "AIzaSyBj-_i4PgP9Eu0PbTHIWvupyHHIus-gpPo",
+  authDomain: "cfs-oku.firebaseapp.com",
+  projectId: "cfs-oku",
+  storageBucket: "cfs-oku.firebasestorage.app",
+  messagingSenderId: "45920787594",
+  appId: "1:45920787594:web:3273182eada0f2f9d6e173",
+  measurementId: "G-D9LTTL8E2J"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
+// families/home/sharedData/main に家族共通データを1文書として保存します。
+const sharedDataRef = doc(db, "families", "home", "sharedData", "main");
+
+(() => {
+  'use strict';
+  const STORAGE_KEY = 'familyBoardData_v1';
+  const DEFAULT_MEMBERS = ['家族1','家族2','家族3','家族4','家族5'];
+  const COLORS = [
+    {bg:'#edf0ff',fg:'#5365d7'}, {bg:'#e8f6f1',fg:'#16866b'},
+    {bg:'#fff1e6',fg:'#c47a32'}, {bg:'#fcecf2',fg:'#c35f87'},
+    {bg:'#eaf3fb',fg:'#4d83b8'}
+  ];
+  const $ = id => document.getElementById(id);
+  const today = localDate(new Date());
+  let state = loadState();
+  let selectedDate = today;
+  let viewMonth = new Date(Number(today.slice(0,4)), Number(today.slice(5,7))-1, 1);
+  let shiftSelectedDate = today;
+  let shiftViewMonth = new Date(Number(today.slice(0,4)), Number(today.slice(5,7))-1, 1);
+  let shiftPickerMonth = new Date(Number(today.slice(0,4)), Number(today.slice(5,7))-1, 1);
+  let selectedShiftDates = new Set();
+  let editingShiftId = null;
+  let editingShiftPatternId = null;
+  let currentView = 'family';
+  let editing = null;
+  let carFilter = 'all';
+  let activeMemberDetail = null;
+  let currentUser = null;
+  let unsubscribeSharedData = null;
+  let initializingSharedData = false;
+  let cloudReady = false;
+
+  function localDate(d){ const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${day}`; }
+  function loadState(){
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      if(raw){ const s=JSON.parse(raw); return {members:Array.isArray(s.members)&&s.members.length===5?s.members:DEFAULT_MEMBERS.slice(),events:Array.isArray(s.events)?s.events:[],reservations:Array.isArray(s.reservations)?s.reservations:[],shifts:Array.isArray(s.shifts)?s.shifts:[],shiftPatterns:Array.isArray(s.shiftPatterns)?s.shiftPatterns:[]}; }
+    }catch(e){ console.warn('保存データを読み込めませんでした',e); }
+    return {members:DEFAULT_MEMBERS.slice(),events:[],reservations:[],shifts:[],shiftPatterns:[]};
+  }
+  function normalizeCloudState(data){
+    const members = Array.isArray(data?.members) && data.members.length === 5
+      ? data.members.map(x=>String(x)) : DEFAULT_MEMBERS.slice();
+    return {
+      members,
+      events: Array.isArray(data?.events) ? data.events : [],
+      reservations: Array.isArray(data?.reservations) ? data.reservations : [],
+      shifts: Array.isArray(data?.shifts) ? data.shifts : [],
+      shiftPatterns: Array.isArray(data?.shiftPatterns) ? data.shiftPatterns : []
+    };
+  }
+  function cloudErrorMessage(error){
+    const code = error?.code || '';
+    if(code === 'permission-denied') return 'このGoogleアカウントはFirestoreの許可リストに登録されていないか、セキュリティルールの設定が一致していません。家族5人のメールアドレスとルールを確認してください。';
+    if(code === 'auth/unauthorized-domain') return 'このサイトのドメインがFirebase Authenticationの「承認済みドメイン」に登録されていません。GitHub Pagesのドメインを追加してください。';
+    if(code === 'auth/popup-blocked') return 'Googleログインのポップアップがブロックされました。このサイトのポップアップを許可して、もう一度お試しください。';
+    if(code === 'auth/operation-not-allowed') return 'Firebase AuthenticationでGoogleログインが有効になっているか確認してください。';
+    if(code === 'unavailable' || code === 'deadline-exceeded') return 'Firebaseに接続できません。通信状態を確認して、もう一度お試しください。';
+    if(code === 'reservation-conflict') return error.message;
+    return error?.message || 'Firebaseでエラーが発生しました。Consoleも確認してください。';
+  }
+  async function updateCloudState(mutator){
+    if(!currentUser) throw new Error('ログイン状態を確認できません。');
+    if(!cloudReady) throw new Error('家族共有データの読み込みが完了していません。少し待ってから再度お試しください。');
+    return await runTransaction(db, async transaction => {
+      const snapshot = await transaction.get(sharedDataRef);
+      const latest = snapshot.exists() ? normalizeCloudState(snapshot.data()) : loadState();
+      const next = mutator({
+        members: latest.members.slice(),
+        events: latest.events.map(x=>({...x})),
+        reservations: latest.reservations.map(x=>({...x})),
+        shifts: latest.shifts.map(x=>({...x})),
+        shiftPatterns: latest.shiftPatterns.map(x=>({...x}))
+      });
+      if(!next || !Array.isArray(next.members) || next.members.length !== 5 || !Array.isArray(next.events) || !Array.isArray(next.reservations) || !Array.isArray(next.shifts) || !Array.isArray(next.shiftPatterns)){
+        throw new Error('保存するデータ形式が正しくありません。');
+      }
+      transaction.set(sharedDataRef, {
+        members: next.members,
+        events: next.events,
+        reservations: next.reservations,
+        shifts: next.shifts,
+        shiftPatterns: next.shiftPatterns,
+        updatedAt: serverTimestamp(),
+        updatedBy: currentUser.email || currentUser.uid
+      });
+      return next;
+    });
+  }
+  function showLoginStatus(message, isError=false){
+    const el = $('loginStatus');
+    el.textContent = message;
+    el.classList.toggle('error', !!isError);
+  }
+  function showAuthenticatedApp(user){
+    $('loginView').classList.add('hidden');
+    $('appRoot').classList.remove('hidden');
+    $('bottomNav').classList.remove('hidden');
+    $('currentUserLabel').textContent = `ログイン中：${user.displayName || 'Googleアカウント'}（${user.email || ''}）`;
+  }
+  function showLoginScreen(message, isError=false, canSignOut=false){
+    $('appRoot').classList.add('hidden');
+    $('bottomNav').classList.add('hidden');
+    $('loginView').classList.remove('hidden');
+    showLoginStatus(message, isError);
+    $('loginSignOutBtn').classList.toggle('hidden', !canSignOut);
+  }
+  async function initializeSharedDataIfNeeded(){
+    if(initializingSharedData) return;
+    initializingSharedData = true;
+    try{
+      await runTransaction(db, async transaction => {
+        const snapshot = await transaction.get(sharedDataRef);
+        if(!snapshot.exists()){
+          // 初回ログイン端末に保存されている旧データがあれば、初回だけクラウドへ引き継ぎます。
+          const initial = loadState();
+          transaction.set(sharedDataRef, {
+            members: initial.members,
+            events: initial.events,
+            reservations: initial.reservations,
+            shifts: initial.shifts,
+            shiftPatterns: initial.shiftPatterns,
+            updatedAt: serverTimestamp(),
+            updatedBy: currentUser?.email || currentUser?.uid || ''
+          });
+        }
+      });
+    }catch(error){
+      console.error('共有データの初期化に失敗しました:', error);
+      showLoginScreen(cloudErrorMessage(error), true, true);
+    }finally{
+      initializingSharedData = false;
+    }
+  }
+  function startCloudSync(user){
+    if(unsubscribeSharedData){ unsubscribeSharedData(); unsubscribeSharedData = null; }
+    cloudReady = false;
+    showLoginStatus('ログインしました。家族共有データを読み込んでいます…');
+    unsubscribeSharedData = onSnapshot(sharedDataRef, snapshot => {
+      if(!snapshot.exists()){
+        initializeSharedDataIfNeeded();
+        return;
+      }
+      state = normalizeCloudState(snapshot.data());
+      cloudReady = true;
+      populateMembers();
+      render();
+      showAuthenticatedApp(user);
+    }, error => {
+      cloudReady = false;
+      console.error('Firestoreのリアルタイム同期に失敗しました:', error);
+      showLoginScreen(cloudErrorMessage(error), true, true);
+    });
+  }
+  function handleCloudActionError(error){
+    console.error(error);
+    showToast(cloudErrorMessage(error));
+  }
+  function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function dateObj(str){const [y,m,d]=str.split('-').map(Number);return new Date(y,m-1,d);}
+  function fmtDate(str,withYear=false){ if(!str)return '';const d=dateObj(str);const w=['日','月','火','水','木','金','土'][d.getDay()];return `${withYear?d.getFullYear()+'年':''}${d.getMonth()+1}月${d.getDate()}日（${w}）`; }
+  function fmtTime(t){return t||'時刻未定';}
+  function timeSort(a,b){return (a.start||'99:99').localeCompare(b.start||'99:99');}
+  function memberIndex(name){const i=state.members.indexOf(name);return i<0?0:i;}
+  function showToast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>el.classList.remove('show'),2300);}
+  function setView(view){
+    currentView=view;
+    $('familyView').classList.toggle('hidden',view!=='family');
+    $('carsView').classList.toggle('hidden',view!=='cars');
+    $('shiftView').classList.toggle('hidden',view!=='shift');
+    ['family','cars','shift'].forEach(name=>{
+      const tab=$(name+'Tab'),nav=$('nav'+name.charAt(0).toUpperCase()+name.slice(1));
+      if(tab){tab.classList.toggle('active',view===name);tab.setAttribute('aria-selected',String(view===name));}
+      if(nav)nav.classList.toggle('active',view===name);
+    });
+    $('heroEyebrow').textContent=view==='family'?'FAMILY SCHEDULE':view==='cars'?'CAR RESERVATION':'WORK SHIFTS';
+    $('heroFoot').textContent=view==='family'?'家族5人の予定と車予約を確認できます':view==='cars'?'ソリオ・シャトルの予約状況を確認できます':'家族の勤務シフトを予定カレンダーとは別に管理できます';
+    render();
+  }
+  function render(){
+    const tdCount=state.events.filter(e=>e.date===today).length + state.reservations.filter(r=>r.date===today).length + state.shifts.filter(x=>x.date===today).length;
+    $('heroDate').textContent=fmtDate(today,true);
+    $('todayCount').textContent=tdCount;
+    if(currentView==='family'){renderCalendar();renderSelectedCarReservations();renderMembers();}
+    else if(currentView==='cars'){renderCarSummary();renderReservations();}
+    else{renderShiftCalendar();renderShiftDay();}
+    populateShiftPatterns();
+    $('shiftPatternHint').classList.toggle('hidden',state.shiftPatterns.length>0);
+    if(activeMemberDetail && !$('memberDetailBackdrop').classList.contains('hidden')) renderMemberDetail(activeMemberDetail);
+  }
+  function renderCalendar(){
+    const y=viewMonth.getFullYear(),m=viewMonth.getMonth();
+    $('monthLabel').textContent=`${y}年${m+1}月`;
+    const first=new Date(y,m,1),start=first.getDay(),days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate();
+    const header=['日','月','火','水','木','金','土'].map((w,i)=>`<div class="weekday">${w}</div>`).join('');
+    let cells='';
+    for(let i=0;i<42;i++){
+      let d,monthOffset=0;
+      if(i<start){d=prevDays-start+i+1;monthOffset=-1;}else if(i>=start+days){d=i-(start+days)+1;monthOffset=1;}else{d=i-start+1;}
+      const dt=new Date(y,m+monthOffset,d),key=localDate(dt),isSelected=key===selectedDate,isToday=key===today;
+      const hasEvent=state.events.some(e=>e.date===key),hasCar=state.reservations.some(r=>r.date===key);
+      const dots=(hasEvent||hasCar)?`<span class="day-dots">${hasEvent?'<i class="dot"></i>':''}${hasCar?'<i class="dot" style="background:#35a58a"></i>':''}</span>`:'<span class="day-dots"></span>';
+      cells+=`<button class="day ${monthOffset?'muted':''} ${isSelected?'selected':''} ${isToday?'today':''}" data-date="${key}" aria-label="${fmtDate(key)}"><span class="day-num">${d}</span>${dots}</button>`;
+    }
+    $('calendar').innerHTML=header+cells;
+    $('calendar').querySelectorAll('.day').forEach(btn=>btn.addEventListener('click',()=>{selectedDate=btn.dataset.date;const d=dateObj(selectedDate);viewMonth=new Date(d.getFullYear(),d.getMonth(),1);renderCalendar();renderSelectedCarReservations();renderMembers();}));
+    $('selectedDateLabel').innerHTML=`${fmtDate(selectedDate)} <small>${selectedDate===today?'今日':''}</small>`;
+  }
+  function renderSelectedCarReservations(){
+    const list = $('selectedCarReservations');
+    const rows = state.reservations
+      .filter(r => r.date === selectedDate)
+      .slice()
+      .sort((a,b) => (a.start||'99:99').localeCompare(b.start||'99:99'));
+
+    $('selectedCarCount').textContent = `${rows.length}件`;
+    list.innerHTML = rows.length ? rows.map(r => `
+      <article class="reservation">
+        <div class="reservation-top">
+          <span class="car-pill ${r.car==='シャトル'?'shuttle':''}">${r.car==='ソリオ'?'🚙':'🚗'} ${esc(r.car)}</span>
+          <span class="res-time">${esc(r.start||'--:--')} – ${esc(r.end||'--:--')}</span>
+        </div>
+        <div class="res-reason">${esc(r.reason||'使用理由未入力')}</div>
+        <div class="res-detail">${r.destination?`行き先：${esc(r.destination)}　`:''}${r.memo?`<br>${esc(r.memo)}`:''}</div>
+        <div class="res-bottom">
+          <span class="res-person">使用者：${esc(r.member||'未設定')}</span>
+          <div class="res-actions">
+            <button data-edit-selected-res="${esc(r.id)}">編集</button>
+            <button data-delete-selected-res="${esc(r.id)}">削除</button>
+          </div>
+        </div>
+      </article>`).join('') :
+      `<div class="empty-state"><div class="empty-icon">🚘</div>この日の車予約はありません。</div>`;
+
+    list.querySelectorAll('[data-edit-selected-res]').forEach(b =>
+      b.addEventListener('click', () => editReservation(b.dataset.editSelectedRes))
+    );
+    list.querySelectorAll('[data-delete-selected-res]').forEach(b =>
+      b.addEventListener('click', () => deleteReservation(b.dataset.deleteSelectedRes))
+    );
+  }
+
+  function renderMembers(){
+    const list=$('memberList');
+    list.innerHTML=state.members.map((name,i)=>{
+      const events=state.events.filter(e=>e.date===selectedDate&&e.member===name).sort(timeSort),c=COLORS[i%COLORS.length];
+      const body=events.length?`<div class="event-list">${events.map(e=>`<div class="event-row"><div class="event-time">${esc(e.start||'--:--')}${e.end?' – '+esc(e.end):''}</div><div class="event-info"><div class="event-title">${esc(e.title)}</div>${e.place?`<div class="event-place">${esc(e.place)}</div>`:''}</div><div class="mini-actions"><button data-edit-event="${esc(e.id)}" aria-label="編集">✎</button><button data-delete-event="${esc(e.id)}" aria-label="削除">×</button></div></div>`).join('')}</div>`:`<div class="empty-member">予定はありません</div>`;
+      return `<article class="member-card"><div class="member-top"><div class="avatar" style="background:${c.bg};color:${c.fg}">${i+1}</div><button type="button" class="member-name member-name-button" data-open-member="${i}" aria-label="${esc(name)}さんの予定詳細を表示">${esc(name)}<span class="member-open-hint">詳細を見る ›</span></button><span class="event-count">${events.length}件</span></div>${body}</article>`;
+    }).join('');
+    list.querySelectorAll('[data-open-member]').forEach(b=>b.addEventListener('click',()=>openMemberDetail(Number(b.dataset.openMember))));
+    list.querySelectorAll('[data-edit-event]').forEach(b=>b.addEventListener('click',()=>editEvent(b.dataset.editEvent)));
+    list.querySelectorAll('[data-delete-event]').forEach(b=>b.addEventListener('click',()=>deleteEvent(b.dataset.deleteEvent)));
+  }
+
+  function openMemberDetail(memberIndexValue){
+    const index=Number(memberIndexValue);
+    if(!Number.isInteger(index)||index<0||index>=state.members.length)return;
+    activeMemberDetail=state.members[index];
+    renderMemberDetail(activeMemberDetail);
+    $('memberDetailBackdrop').classList.remove('hidden');
+    document.body.style.overflow='hidden';
+  }
+
+  function closeMemberDetail(){
+    $('memberDetailBackdrop').classList.add('hidden');
+    document.body.style.overflow='';
+    activeMemberDetail=null;
+  }
+
+  function renderMemberDetail(memberName){
+    if(!memberName)return;
+    const events=state.events
+      .filter(e=>e.member===memberName)
+      .map(e=>({...e, entryType:'event'}));
+    const reservations=state.reservations
+      .filter(r=>r.member===memberName)
+      .map(r=>({...r, entryType:'car'}));
+    const entries=[...events,...reservations].sort((a,b)=>{
+      const byDate=(a.date||'').localeCompare(b.date||'');
+      return byDate || (a.start||'99:99').localeCompare(b.start||'99:99');
+    });
+
+    $('memberDetailTitle').textContent=`${memberName}さんの予定`;
+    $('memberDetailIntro').textContent='この家族の予定と、本人が使用者として登録した車の予約を日付順に表示しています。';
+    $('memberDetailSummary').innerHTML=`<span>予定 ${events.length}件</span><span>車予約 ${reservations.length}件</span><span>合計 ${entries.length}件</span>`;
+
+    if(!entries.length){
+      $('memberDetailList').innerHTML='<div class="empty-state"><div class="empty-icon">📅</div>登録されている予定・車予約はありません。</div>';
+      return;
+    }
+
+    $('memberDetailList').innerHTML=entries.map(item=>{
+      const isCar=item.entryType==='car';
+      const time=`${esc(item.start||'時刻未定')}${item.end?' – '+esc(item.end):''}`;
+      const title=isCar?`${item.car||'車'}の利用：${item.reason||'使用理由未入力'}`:item.title||'予定';
+      const details=isCar
+        ? [item.destination?`行き先：${item.destination}`:'',item.memo?`備考：${item.memo}`:''].filter(Boolean).join('　／　')
+        : (item.place||'');
+      return `<article class="member-detail-item">
+        <div class="member-detail-item-top">
+          <span class="member-detail-type ${isCar?'car':''}">${isCar?'車の予約':'家族の予定'}</span>
+          <span class="member-detail-date">${fmtDate(item.date,true)}</span>
+          <span class="member-detail-time">${time}</span>
+        </div>
+        <div class="member-detail-title">${esc(title)}</div>
+        ${details?`<div class="member-detail-sub">${esc(details)}</div>`:''}
+        <div class="member-detail-actions">
+          ${isCar
+            ? `<button type="button" data-detail-edit-res="${esc(item.id)}">予約を編集</button><button type="button" data-detail-delete-res="${esc(item.id)}">予約を削除</button>`
+            : `<button type="button" data-detail-edit-event="${esc(item.id)}">予定を編集</button><button type="button" data-detail-delete-event="${esc(item.id)}">予定を削除</button>`}
+        </div>
+      </article>`;
+    }).join('');
+
+    $('memberDetailList').querySelectorAll('[data-detail-edit-event]').forEach(b=>b.addEventListener('click',()=>{
+      const item=state.events.find(e=>e.id===b.dataset.detailEditEvent);
+      closeMemberDetail();
+      if(item)editEvent(item.id);
+    }));
+    $('memberDetailList').querySelectorAll('[data-detail-delete-event]').forEach(b=>b.addEventListener('click',()=>deleteEvent(b.dataset.detailDeleteEvent)));
+    $('memberDetailList').querySelectorAll('[data-detail-edit-res]').forEach(b=>b.addEventListener('click',()=>{
+      const item=state.reservations.find(r=>r.id===b.dataset.detailEditRes);
+      closeMemberDetail();
+      if(item)editReservation(item.id);
+    }));
+    $('memberDetailList').querySelectorAll('[data-detail-delete-res]').forEach(b=>b.addEventListener('click',()=>deleteReservation(b.dataset.detailDeleteRes)));
+  }
+  function renderCarSummary(){
+    $('carSummary').innerHTML=['ソリオ','シャトル'].map((car,i)=>{
+      const upcoming=state.reservations.filter(r=>r.car===car&&r.date>=today).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+      const next=upcoming[0];
+      return `<div class="car-card"><div class="car-top"><span class="car-icon">${i===0?'🚙':'🚗'}</span><span class="car-name">${car}</span></div><div class="car-number">${upcoming.length}<small>件の予約</small></div><div class="car-meta">${next?`次回：${fmtDate(next.date)} ${esc(next.start)}`:'今後の予約はありません'}</div></div>`;
+    }).join('');
+  }
+  function renderReservations(){
+    let rows=state.reservations.slice().sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+    if(carFilter!=='all')rows=rows.filter(r=>r.car===carFilter);
+    $('reservationList').innerHTML=rows.length?rows.map(r=>`<article class="reservation"><div class="reservation-top"><span class="car-pill ${r.car==='シャトル'?'shuttle':''}">${r.car==='ソリオ'?'🚙':'🚗'} ${esc(r.car)}</span><span class="res-date">${fmtDate(r.date)}</span><span class="res-time">${esc(r.start)} – ${esc(r.end)}</span></div><div class="res-reason">${esc(r.reason)}</div><div class="res-detail">${r.destination?`行き先：${esc(r.destination)}　`:''}${r.memo?`<br>${esc(r.memo)}`:''}</div><div class="res-bottom"><span class="res-person">使用者：${esc(r.member)}</span><div class="res-actions"><button data-edit-res="${esc(r.id)}">編集</button><button data-delete-res="${esc(r.id)}">削除</button></div></div></article>`).join(''):`<div class="empty-state"><div class="empty-icon">🚘</div>車の予約はまだありません。<br>右下の「＋」から予約を追加できます。</div>`;
+    $('reservationList').querySelectorAll('[data-edit-res]').forEach(b=>b.addEventListener('click',()=>editReservation(b.dataset.editRes)));
+    $('reservationList').querySelectorAll('[data-delete-res]').forEach(b=>b.addEventListener('click',()=>deleteReservation(b.dataset.deleteRes)));
+  }
+  function openShiftRegister(record=null){
+    editingShiftId=record?.id||null;
+    selectedShiftDates=new Set(record?.date?[record.date]:[shiftSelectedDate]);
+    const m=record?state.members.indexOf(record.member):-1;
+    $('shiftMember').value=record?.member||(m>=0?state.members[m]:state.members[0]);
+    $('shiftNote').value=record?.note||'';
+    populateShiftPatterns();
+    if(record){
+      let patternId=record.patternId;
+      if(!state.shiftPatterns.some(p=>p.id===patternId)){
+        const match=state.shiftPatterns.find(p=>p.name===record.patternName&&p.start===record.start&&p.end===record.end);
+        patternId=match?.id||'';
+      }
+      if(!patternId){
+        const legacyOption=document.createElement('option');
+        legacyOption.value='__existing_shift__';
+        legacyOption.textContent=`${record.patternName||'登録済みパターン'}（このシフトの設定）`;
+        $('shiftPattern').appendChild(legacyOption);
+        patternId='__existing_shift__';
+      }
+      $('shiftPattern').value=patternId||'';
+      $('shiftRegisterTitle').textContent='シフトを編集';
+      $('saveShiftRegistration').textContent='シフトを更新';
+    }else{
+      $('shiftPattern').value=state.shiftPatterns[0]?.id||'';
+      $('shiftRegisterTitle').textContent='シフトを一括登録';
+      $('saveShiftRegistration').textContent='選択した日付に登録';
+    }
+    shiftPickerMonth=new Date(shiftSelectedDate.slice(0,4),Number(shiftSelectedDate.slice(5,7))-1,1);
+    renderShiftDatePicker();
+    $('shiftRegisterBackdrop').classList.remove('hidden');
+    document.body.style.overflow='hidden';
+  }
+  function closeShiftRegister(){
+    $('shiftRegisterBackdrop').classList.add('hidden');
+    document.body.style.overflow='';
+    editingShiftId=null;
+    selectedShiftDates=new Set();
+  }
+  function renderShiftDatePicker(){
+    const y=shiftPickerMonth.getFullYear(),m=shiftPickerMonth.getMonth();
+    $('shiftPickerMonthLabel').textContent=`${y}年${m+1}月`;
+    const first=new Date(y,m,1),start=first.getDay(),days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate();
+    const header=['日','月','火','水','木','金','土'].map(w=>`<div class="weekday">${w}</div>`).join('');
+    let cells='';
+    for(let i=0;i<42;i++){
+      let d,offset=0;
+      if(i<start){d=prevDays-start+i+1;offset=-1;}else if(i>=start+days){d=i-(start+days)+1;offset=1;}else d=i-start+1;
+      const dt=new Date(y,m+offset,d),key=localDate(dt),selected=selectedShiftDates.has(key);
+      cells+=`<button type="button" class="day ${offset?'muted':''} ${selected?'shift-date-selected':''}" data-picker-date="${key}" aria-pressed="${selected}"><span class="day-num">${d}</span></button>`;
+    }
+    $('shiftDatePicker').innerHTML=header+cells;
+    $('shiftDatePicker').querySelectorAll('[data-picker-date]').forEach(btn=>btn.addEventListener('click',()=>{
+      const key=btn.dataset.pickerDate;
+      if(selectedShiftDates.has(key))selectedShiftDates.delete(key);else selectedShiftDates.add(key);
+      renderShiftDatePicker();
+    }));
+    const dates=[...selectedShiftDates].sort();
+    $('shiftSelectedSummary').textContent=dates.length?`選択中：${dates.length}日（${dates.map(d=>`${Number(d.slice(5,7))}/${Number(d.slice(8,10))}`).join('、')}）`:'日付が選択されていません';
+  }
+  function openShiftPatterns(){
+    renderShiftPatternList();
+    $('shiftPatternBackdrop').classList.remove('hidden');
+    document.body.style.overflow='hidden';
+  }
+  function closeShiftPatterns(){
+    $('shiftPatternBackdrop').classList.add('hidden');
+    if($('shiftPatternEditBackdrop').classList.contains('hidden'))document.body.style.overflow='';
+  }
+  function openShiftPatternEditor(pattern=null){
+    editingShiftPatternId=pattern?.id||null;
+    $('shiftPatternEditTitle').textContent=pattern?'シフトパターンを編集':'シフトパターンを追加';
+    $('shiftPatternName').value=pattern?.name||'';
+    $('shiftPatternStart').value=pattern?.start||'';
+    $('shiftPatternEnd').value=pattern?.end||'';
+    $('shiftPatternEditBackdrop').classList.remove('hidden');
+    document.body.style.overflow='hidden';
+    $('shiftPatternName').focus();
+  }
+  function closeShiftPatternEditor(){
+    $('shiftPatternEditBackdrop').classList.add('hidden');
+    document.body.style.overflow=$('shiftPatternBackdrop').classList.contains('hidden')?'':'hidden';
+    editingShiftPatternId=null;
+  }
+  async function deleteShiftPattern(patternId){
+    const pattern=state.shiftPatterns.find(p=>p.id===patternId);
+    if(!pattern)return;
+    const used=state.shifts.filter(x=>x.patternId===patternId).length;
+    const message=used?`「${pattern.name}」をパターン一覧から削除します。登録済みのシフト${used}件はそのまま残ります。よろしいですか？`:`「${pattern.name}」を削除しますか？`;
+    if(!confirm(message))return;
+    try{
+      await updateCloudState(latest=>{latest.shiftPatterns=latest.shiftPatterns.filter(p=>p.id!==patternId);return latest;});
+      renderShiftPatternList();populateShiftPatterns();showToast('シフトパターンを削除しました');
+    }catch(error){handleCloudActionError(error);}
+  }
+  async function deleteShift(shiftId){
+    const item=state.shifts.find(x=>x.id===shiftId);
+    if(!item||!confirm(`${item.member}さんの${item.patternName||'シフト'}（${fmtDate(item.date)}）を削除しますか？`))return;
+    try{
+      await updateCloudState(latest=>{latest.shifts=latest.shifts.filter(x=>x.id!==shiftId);return latest;});
+      showToast('シフトを削除しました');
+    }catch(error){handleCloudActionError(error);}
+  }
+  function shiftPatternById(patternId){return state.shiftPatterns.find(p=>p.id===patternId)||null;}
+  function shiftTimeLabel(shift){
+    if(!shift.start||!shift.end)return '時間指定なし';
+    return shift.end<shift.start ? `${shift.start}～${shift.end}（翌日）` : `${shift.start}～${shift.end}`;
+  }
+  function renderShiftCalendar(){
+    const y=shiftViewMonth.getFullYear(),m=shiftViewMonth.getMonth();
+    $('shiftMonthLabel').textContent=`${y}年${m+1}月`;
+    const first=new Date(y,m,1),start=first.getDay(),days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate();
+    const header=['日','月','火','水','木','金','土'].map(w=>`<div class="weekday">${w}</div>`).join('');
+    let cells='';
+    for(let i=0;i<42;i++){
+      let d,offset=0;
+      if(i<start){d=prevDays-start+i+1;offset=-1;}else if(i>=start+days){d=i-(start+days)+1;offset=1;}else d=i-start+1;
+      const dt=new Date(y,m+offset,d),key=localDate(dt),rows=state.shifts.filter(x=>x.date===key);
+      const memberIndexes=[...new Set(rows.map(x=>state.members.indexOf(x.member)).filter(i=>i>=0))].slice(0,5);
+      const marks=memberIndexes.length?`<span class="shift-day-dots">${memberIndexes.map(i=>`<i style="background:${COLORS[i%COLORS.length].fg}"></i>`).join('')}</span>`:'<span class="shift-day-dots"></span>';
+      const count=rows.length?`<span class="shift-day-count">${rows.length}件</span>`:'<span class="shift-day-count"></span>';
+      cells+=`<button type="button" class="day ${offset?'muted':''} ${key===shiftSelectedDate?'selected':''} ${key===today?'today':''}" data-shift-date="${key}" aria-label="${fmtDate(key)}、シフト${rows.length}件"><span class="day-num">${d}</span>${marks}${count}</button>`;
+    }
+    $('shiftCalendar').innerHTML=header+cells;
+    $('shiftMemberLegend').innerHTML=state.members.map((name,i)=>`<span><i style="background:${COLORS[i%COLORS.length].fg}"></i>${esc(name)}</span>`).join('');
+    $('shiftCalendar').querySelectorAll('[data-shift-date]').forEach(btn=>btn.addEventListener('click',()=>{
+      shiftSelectedDate=btn.dataset.shiftDate;
+      const d=dateObj(shiftSelectedDate);shiftViewMonth=new Date(d.getFullYear(),d.getMonth(),1);
+      renderShiftCalendar();renderShiftDay();
+    }));
+  }
+  function renderShiftDay(){
+    $('shiftSelectedDateLabel').innerHTML=`${fmtDate(shiftSelectedDate)} <small>${shiftSelectedDate===today?'今日':''}</small>`;
+    const rows=state.shifts.filter(x=>x.date===shiftSelectedDate).slice().sort((a,b)=>state.members.indexOf(a.member)-state.members.indexOf(b.member));
+    if(!rows.length){$('shiftDayList').innerHTML='<div class="empty-state"><div class="empty-icon">🗓️</div>この日のシフトは登録されていません。<br>「シフトを登録」から追加できます。</div>';return;}
+    $('shiftDayList').innerHTML=rows.map(x=>{
+      const idx=Math.max(0,state.members.indexOf(x.member)),c=COLORS[idx%COLORS.length];
+      return `<article class="shift-row">
+        <div class="shift-avatar" style="background:${c.bg};color:${c.fg}">${idx+1}</div>
+        <div class="shift-row-main"><div class="shift-row-top"><span class="shift-member-name">${esc(x.member)}</span><span class="shift-pattern-pill">${esc(x.patternName||shiftPatternById(x.patternId)?.name||'シフト')}</span></div>
+        <div class="shift-row-time">${esc(shiftTimeLabel(x))}</div>${x.note?`<div class="shift-row-note">${esc(x.note)}</div>`:''}</div>
+        <div class="shift-row-actions"><button type="button" data-edit-shift="${esc(x.id)}">編集</button><button type="button" data-delete-shift="${esc(x.id)}">削除</button></div>
+      </article>`;
+    }).join('');
+    $('shiftDayList').querySelectorAll('[data-edit-shift]').forEach(b=>b.addEventListener('click',()=>openShiftRegister(state.shifts.find(x=>x.id===b.dataset.editShift))));
+    $('shiftDayList').querySelectorAll('[data-delete-shift]').forEach(b=>b.addEventListener('click',()=>deleteShift(b.dataset.deleteShift)));
+  }
+  function populateShiftPatterns(){
+    if(!$('shiftPattern'))return;
+    const current=$('shiftPattern').value;
+    $('shiftPattern').innerHTML='<option value="">パターンを選択してください</option>'+state.shiftPatterns.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}${p.start&&p.end?`（${esc(p.start)}～${esc(p.end)}）`:''}</option>`).join('');
+    if(state.shiftPatterns.some(p=>p.id===current))$('shiftPattern').value=current;
+    $('shiftPattern').disabled=state.shiftPatterns.length===0;
+  }
+  function renderShiftPatternList(){
+    const list=$('shiftPatternList');
+    if(!state.shiftPatterns.length){list.innerHTML='<div class="empty-state">シフトパターンはまだありません。<br>早番・遅番・夜勤・休みなど、よく使う勤務区分を登録してください。</div>';return;}
+    list.innerHTML=state.shiftPatterns.map(p=>{
+      const count=state.shifts.filter(x=>x.patternId===p.id).length;
+      return `<div class="shift-pattern-item"><div class="shift-pattern-main"><div class="shift-pattern-name">${esc(p.name)}</div><div class="shift-pattern-time">${esc(p.start&&p.end?(p.end<p.start?`${p.start}～${p.end}（翌日）`:`${p.start}～${p.end}`):'時間指定なし')} ・ 登録${count}件</div></div><div class="shift-pattern-actions"><button type="button" data-edit-pattern="${esc(p.id)}">編集</button><button type="button" data-delete-pattern="${esc(p.id)}">削除</button></div></div>`;
+    }).join('');
+    list.querySelectorAll('[data-edit-pattern]').forEach(b=>b.addEventListener('click',()=>openShiftPatternEditor(state.shiftPatterns.find(p=>p.id===b.dataset.editPattern))));
+    list.querySelectorAll('[data-delete-pattern]').forEach(b=>b.addEventListener('click',()=>deleteShiftPattern(b.dataset.deletePattern)));
+  }
+  function populateMembers(){
+    const opts=state.members.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+    $('combinedMember').innerHTML=opts;
+    $('shiftMember').innerHTML=opts;
+  }
+  function updateCombinedFormSections(){
+    const includeCar=$('includeCar').checked;
+    $('eventFields').classList.remove('hidden');
+    $('carFields').classList.toggle('hidden',!includeCar);
+    $('eventTitle').required=true;
+    $('eventStart').required=includeCar;
+    $('eventEnd').required=includeCar;
+    $('carReason').required=includeCar;
+    $('combinedDate').required=true;
+    $('combinedMember').required=true;
+    $('combinedSave').textContent=includeCar?'予定と車予約をまとめて登録':'予定を登録';
+  }
+  function openForm(kind='event',record=null){
+    let eventRecord=null;
+    let reservationRecord=null;
+    if(record && kind==='event'){
+      eventRecord=record;
+      reservationRecord=state.reservations.find(r=>r.id===record.linkedReservationId||r.linkedEventId===record.id)||null;
+    }else if(record && kind==='reservation'){
+      reservationRecord=record;
+      eventRecord=state.events.find(e=>e.id===record.linkedEventId||e.linkedReservationId===record.id)||null;
+    }
+
+    editing={eventId:eventRecord?.id||null,reservationId:reservationRecord?.id||null};
+    const isEditing=!!record;
+    // 予定が主データ。車一覧から新規追加した場合だけ、車予約チェックを最初からONにします。
+    const includeCar=!!reservationRecord || (!isEditing && kind==='reservation');
+
+    $('formModalTitle').textContent=isEditing
+      ? (includeCar?'予定・車予約を編集':'予定を編集')
+      : (includeCar?'予定を登録して車を予約':'家族の予定を追加');
+    $('combinedDate').value=eventRecord?.date||reservationRecord?.date||selectedDate;
+    $('combinedMember').value=eventRecord?.member||reservationRecord?.member||state.members[0];
+    $('includeCar').checked=includeCar;
+
+    // 時刻入力は1組だけにし、予定と車予約の両方で共用します。
+    $('eventStart').value=eventRecord?.start||reservationRecord?.start||'';
+    $('eventEnd').value=eventRecord?.end||reservationRecord?.end||'';
+    $('eventTitle').value=eventRecord?.title||reservationRecord?.reason||'';
+    $('eventPlace').value=eventRecord?.place||reservationRecord?.destination||'';
+
+    $('carName').value=reservationRecord?.car||'ソリオ';
+    $('carReason').value=reservationRecord?.reason||eventRecord?.title||'';
+    $('carDestination').value=reservationRecord?.destination||eventRecord?.place||'';
+    $('carReason').dataset.autoFill=reservationRecord ? 'false' : 'true';
+    $('carDestination').dataset.autoFill=reservationRecord ? 'false' : 'true';
+    $('carMemo').value=reservationRecord?.memo||'';
+
+    updateCombinedFormSections();
+    $('formBackdrop').classList.remove('hidden');
+    document.body.style.overflow='hidden';
+  }
+  function closeForm(){
+    $('formBackdrop').classList.add('hidden');
+    document.body.style.overflow='';
+    editing=null;
+  }
+  function id(){return (crypto?.randomUUID?.()||('id-'+Date.now()+'-'+Math.random().toString(16).slice(2)));}
+
+  $('combinedForm').addEventListener('submit', async e=>{
+    e.preventDefault();
+    // 家族の予定は必ず登録し、車はチェックした場合だけ追加します。
+    const wantsCar=$('includeCar').checked;
+    const date=$('combinedDate').value;
+    const member=$('combinedMember').value;
+    if(!date||!member){showToast('日付と家族を入力してください');return;}
+
+    const editEventId=editing?.eventId||null;
+    const editReservationId=editing?.reservationId||null;
+    const eventId=editEventId||id();
+    const reservationId=wantsCar?(editReservationId||id()):null;
+
+    const eventItem={
+      id:eventId,date,member,
+      start:$('eventStart').value,
+      end:$('eventEnd').value,
+      title:$('eventTitle').value.trim(),
+      place:$('eventPlace').value.trim()
+    };
+    if(!eventItem.title){showToast('予定の内容を入力してください');return;}
+    if(Boolean(eventItem.start)!==Boolean(eventItem.end)){
+      showToast('開始時刻と終了時刻は両方入力するか、両方空欄にしてください');return;
+    }
+    if(eventItem.start&&eventItem.end&&eventItem.end<=eventItem.start){
+      showToast('終了時刻は開始時刻より後にしてください');return;
+    }
+
+    let reservationItem=null;
+    if(wantsCar){
+      reservationItem={
+        id:reservationId,date,car:$('carName').value,
+        // 予定で入力した共通時刻を、そのまま車の利用時間に使用します。
+        start:eventItem.start,end:eventItem.end,
+        member,reason:$('carReason').value.trim(),
+        destination:$('carDestination').value.trim(),memo:$('carMemo').value.trim(),
+        linkedEventId:eventId
+      };
+      if(!reservationItem.start||!reservationItem.end){showToast('車を予約する場合は開始時刻と終了時刻を入力してください');return;}
+      if(!reservationItem.reason){showToast('車の使用理由を入力してください');return;}
+    }
+
+    // 予定と車予約を一つのFirestoreトランザクションで更新します。
+    try{
+      await updateCloudState(latest=>{
+        if(wantsCar){
+          const conflict=latest.reservations.find(r=>
+            r.id!==reservationItem.id && r.car===reservationItem.car && r.date===reservationItem.date &&
+            reservationItem.start<r.end && reservationItem.end>r.start
+          );
+          if(conflict){
+            const error=new Error(`予約が重複しています（${conflict.member}・${conflict.start}～${conflict.end}）`);
+            error.code='reservation-conflict';
+            throw error;
+          }
+        }
+
+        // この予定に紐づいていた車予約を解除する場合は、車予約だけを削除します。
+        if(editReservationId&&!wantsCar) latest.reservations=latest.reservations.filter(x=>x.id!==editReservationId);
+
+        if(wantsCar) eventItem.linkedReservationId=reservationId;
+        const eventIndex=latest.events.findIndex(x=>x.id===eventId);
+        if(eventIndex>=0) latest.events[eventIndex]=eventItem;
+        else latest.events.push(eventItem);
+
+        if(reservationItem){
+          const reservationIndex=latest.reservations.findIndex(x=>x.id===reservationId);
+          if(reservationIndex>=0) latest.reservations[reservationIndex]=reservationItem;
+          else latest.reservations.push(reservationItem);
+        }
+        return latest;
+      });
+
+      const wasEditing=!!(editEventId||editReservationId);
+      selectedDate=date;
+      viewMonth=new Date(Number(date.slice(0,4)),Number(date.slice(5,7))-1,1);
+      closeForm();
+      setView('family');
+      showToast(wasEditing?'予定を更新しました':wantsCar?'予定と車予約を登録しました':'予定を登録しました');
+    }catch(error){handleCloudActionError(error);}
+  });
+
+  $('includeCar').addEventListener('change',()=>{
+    if($('includeCar').checked){
+      if(!$('carReason').value.trim()) $('carReason').value=$('eventTitle').value.trim();
+      if(!$('carDestination').value.trim()) $('carDestination').value=$('eventPlace').value.trim();
+    }
+    updateCombinedFormSections();
+  });
+  // 予定の内容・場所を先に入力してから車を追加した場合にも、車情報の初期値へ反映します。
+  $('eventTitle').addEventListener('input',()=>{
+    if($('includeCar').checked && (!$('carReason').value.trim() || $('carReason').dataset.autoFill==='true')){
+      $('carReason').value=$('eventTitle').value;
+      $('carReason').dataset.autoFill='true';
+    }
+  });
+  $('eventPlace').addEventListener('input',()=>{
+    if($('includeCar').checked && (!$('carDestination').value.trim() || $('carDestination').dataset.autoFill==='true')){
+      $('carDestination').value=$('eventPlace').value;
+      $('carDestination').dataset.autoFill='true';
+    }
+  });
+  $('carReason').addEventListener('input',()=>{$('carReason').dataset.autoFill='false';});
+  $('carDestination').addEventListener('input',()=>{$('carDestination').dataset.autoFill='false';});
+  function editEvent(eventId){const x=state.events.find(e=>e.id===eventId);if(x)openForm('event',x);}
+  function editReservation(resId){const x=state.reservations.find(r=>r.id===resId);if(x)openForm('reservation',x);}
+  async function deleteEvent(eventId){
+    const x=state.events.find(e=>e.id===eventId);
+    if(!x)return;
+    const linked=state.reservations.find(r=>r.id===x.linkedReservationId||r.linkedEventId===eventId);
+    const message=linked
+      ? `「${x.title}」と関連する${linked.car}の予約も削除しますか？`
+      : `「${x.title}」を削除しますか？`;
+    if(!confirm(message))return;
+    try{
+      await updateCloudState(latest=>{
+        latest.events=latest.events.filter(e=>e.id!==eventId);
+        if(linked) latest.reservations=latest.reservations.filter(r=>r.id!==linked.id);
+        return latest;
+      });
+      showToast(linked?'予定と関連する車予約を削除しました':'予定を削除しました');
+    }catch(error){handleCloudActionError(error);}
+  }
+  async function deleteReservation(resId){
+    const x=state.reservations.find(r=>r.id===resId);
+    if(!x)return;
+    const linked=state.events.find(e=>e.id===x.linkedEventId||e.linkedReservationId===resId);
+    const message=linked
+      ? `${x.car}の予約だけを削除し、「${linked.title}」の予定は残しますか？`
+      : `${x.car}の予約を削除しますか？`;
+    if(!confirm(message))return;
+    try{
+      await updateCloudState(latest=>{
+        latest.reservations=latest.reservations.filter(r=>r.id!==resId);
+        if(linked){
+          latest.events=latest.events.map(e=>{
+            if(e.id!==linked.id)return e;
+            const copy={...e};
+            delete copy.linkedReservationId;
+            return copy;
+          });
+        }
+        return latest;
+      });
+      showToast(linked?'車予約を削除し、予定は残しました':'車の予約を削除しました');
+    }catch(error){handleCloudActionError(error);}
+  }
+  function openSettings(){
+    $('settingsMembers').innerHTML=state.members.map((n,i)=>`<div class="settings-member"><div class="avatar" style="background:${COLORS[i].bg};color:${COLORS[i].fg}">${i+1}</div><input type="text" maxlength="20" value="${esc(n)}" aria-label="家族${i+1}の名前" data-member-index="${i}"></div>`).join('');
+    $('settingsBackdrop').classList.remove('hidden');document.body.style.overflow='hidden';
+  }
+  function closeSettings(){ $('settingsBackdrop').classList.add('hidden');document.body.style.overflow=''; }
+  async function saveSettings(){
+    const names=[...$('settingsMembers').querySelectorAll('input')].map(x=>x.value.trim());
+    if(names.some(n=>!n)){showToast('家族の名前をすべて入力してください');return;}
+    if(new Set(names).size!==5){showToast('家族の名前が重複しています');return;}
+    try{
+      await updateCloudState(latest=>{
+        const before=latest.members.slice();
+        latest.events.forEach(e=>{const i=before.indexOf(e.member);if(i>=0)e.member=names[i];});
+        latest.reservations.forEach(r=>{const i=before.indexOf(r.member);if(i>=0)r.member=names[i];});
+        latest.shifts.forEach(x=>{const i=before.indexOf(x.member);if(i>=0)x.member=names[i];});
+        latest.members=names;
+        return latest;
+      });
+      closeSettings();showToast('家族の名前を保存しました');
+    }catch(error){handleCloudActionError(error);}
+  }
+  function exportData(){
+    const blob=new Blob([JSON.stringify({...state,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`family-board-${today}.json`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);showToast('データを書き出しました');
+  }
+  function importData(file){
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=async()=>{
+      try{
+        const s=JSON.parse(reader.result);
+        if(!Array.isArray(s.members)||s.members.length!==5||!Array.isArray(s.events)||!Array.isArray(s.reservations))throw new Error('format');
+        if(!confirm('現在の家族共有データを読み込んだ内容で置き換えます。よろしいですか？'))return;
+        const imported={members:s.members.map(String),events:s.events,reservations:s.reservations,shifts:Array.isArray(s.shifts)?s.shifts:[],shiftPatterns:Array.isArray(s.shiftPatterns)?s.shiftPatterns:[]};
+        // インポート時にも、同一車・同一日の時間重複がないか確認します。
+        for(let i=0;i<imported.reservations.length;i++){
+          const a=imported.reservations[i];
+          if(!a.date||!a.car||!a.start||!a.end||a.end<=a.start)throw new Error('予約データの内容が正しくありません');
+          for(let j=i+1;j<imported.reservations.length;j++){
+            const b=imported.reservations[j];
+            if(a.car===b.car&&a.date===b.date&&a.start<b.end&&a.end>b.start)throw new Error('読み込むデータ内に車の予約重複があります');
+          }
+        }
+        await updateCloudState(()=>imported);
+        populateMembers();closeSettings();showToast('共有データを読み込みました');
+      }catch(e){showToast(e.message==='format'?'ファイル形式が正しくありません':(e.message||'ファイルを読み込めませんでした'));}
+    };
+    reader.readAsText(file);
+  }
+
+  $('shiftRegisterForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const member=$('shiftMember').value;
+    let pattern=state.shiftPatterns.find(p=>p.id===$('shiftPattern').value);
+    if(!pattern && $('shiftPattern').value==='__existing_shift__' && editingShiftId){
+      const existingShift=state.shifts.find(x=>x.id===editingShiftId);
+      if(existingShift)pattern={id:existingShift.patternId||'',name:existingShift.patternName||'登録済みシフト',start:existingShift.start||'',end:existingShift.end||''};
+    }
+    const dates=[...selectedShiftDates].sort();
+    if(!pattern){showToast('シフトパターンを選択してください');return;}
+    if(!dates.length){showToast('登録する日付を1日以上選択してください');return;}
+    const note=$('shiftNote').value.trim();
+    const editId=editingShiftId;
+    try{
+      await updateCloudState(latest=>{
+        let preservedId=null;
+        if(editId){
+          const previous=latest.shifts.find(x=>x.id===editId);
+          preservedId=previous?.id||null;
+          latest.shifts=latest.shifts.filter(x=>x.id!==editId);
+        }
+        dates.forEach((date,index)=>{
+          const existingIndex=latest.shifts.findIndex(x=>x.date===date&&x.member===member);
+          const existing=existingIndex>=0?latest.shifts[existingIndex]:null;
+          const item={
+            id:existing?.id||(index===0&&preservedId?preservedId:id()),
+            date,member,patternId:pattern.id,patternName:pattern.name,
+            start:pattern.start||'',end:pattern.end||'',note
+          };
+          if(existingIndex>=0)latest.shifts[existingIndex]=item;else latest.shifts.push(item);
+        });
+        return latest;
+      });
+      shiftSelectedDate=dates[0];
+      const first=dateObj(shiftSelectedDate);shiftViewMonth=new Date(first.getFullYear(),first.getMonth(),1);
+      closeShiftRegister();setView('shift');
+      showToast(`${dates.length}日分のシフトを${editId?'更新':'登録'}しました`);
+    }catch(error){handleCloudActionError(error);}
+  });
+  $('shiftPatternForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const name=$('shiftPatternName').value.trim();
+    const start=$('shiftPatternStart').value;
+    const end=$('shiftPatternEnd').value;
+    if(!name){showToast('パターン名を入力してください');return;}
+    if(state.shiftPatterns.some(p=>p.id!==editingShiftPatternId&&p.name.toLocaleLowerCase()===name.toLocaleLowerCase())){showToast('同じ名前のパターンが既にあります');return;}
+    if(Boolean(start)!==Boolean(end)){showToast('開始・終了時刻は両方入力するか、両方空欄にしてください');return;}
+    if(start&&end&&end===start){showToast('開始時刻と終了時刻は異なる時刻にしてください');return;}
+    const pattern={id:editingShiftPatternId||id(),name,start,end};
+    try{
+      await updateCloudState(latest=>{
+        const index=latest.shiftPatterns.findIndex(p=>p.id===pattern.id);
+        if(index>=0)latest.shiftPatterns[index]=pattern;else latest.shiftPatterns.push(pattern);
+        return latest;
+      });
+      closeShiftPatternEditor();renderShiftPatternList();populateShiftPatterns();
+      showToast('シフトパターンを保存しました');
+    }catch(error){handleCloudActionError(error);}
+  });
+
+  $('familyTab').addEventListener('click',()=>setView('family'));$('carsTab').addEventListener('click',()=>setView('cars'));$('shiftTab').addEventListener('click',()=>setView('shift'));
+  $('navFamily').addEventListener('click',()=>setView('family'));$('navCars').addEventListener('click',()=>setView('cars'));$('navShift').addEventListener('click',()=>setView('shift'));
+  $('prevMonth').addEventListener('click',()=>{viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()-1,1);renderCalendar();});
+  $('nextMonth').addEventListener('click',()=>{viewMonth=new Date(viewMonth.getFullYear(),viewMonth.getMonth()+1,1);renderCalendar();});
+  $('backToday').addEventListener('click',()=>{selectedDate=today;viewMonth=new Date(dateObj(today).getFullYear(),dateObj(today).getMonth(),1);renderCalendar();renderSelectedCarReservations();renderMembers();});
+  $('shiftPrevMonth').addEventListener('click',()=>{shiftViewMonth=new Date(shiftViewMonth.getFullYear(),shiftViewMonth.getMonth()-1,1);renderShiftCalendar();});
+  $('shiftNextMonth').addEventListener('click',()=>{shiftViewMonth=new Date(shiftViewMonth.getFullYear(),shiftViewMonth.getMonth()+1,1);renderShiftCalendar();});
+  $('shiftBackToday').addEventListener('click',()=>{shiftSelectedDate=today;shiftViewMonth=new Date(dateObj(today).getFullYear(),dateObj(today).getMonth(),1);renderShiftCalendar();renderShiftDay();});
+  $('shiftPickerPrevMonth').addEventListener('click',()=>{shiftPickerMonth=new Date(shiftPickerMonth.getFullYear(),shiftPickerMonth.getMonth()-1,1);renderShiftDatePicker();});
+  $('shiftPickerNextMonth').addEventListener('click',()=>{shiftPickerMonth=new Date(shiftPickerMonth.getFullYear(),shiftPickerMonth.getMonth()+1,1);renderShiftDatePicker();});
+  $('manageShiftPatterns').addEventListener('click',openShiftPatterns);
+  $('addShiftPattern').addEventListener('click',()=>openShiftPatternEditor());
+  $('closeShiftPatterns').addEventListener('click',closeShiftPatterns);
+  $('shiftPatternBackdrop').addEventListener('click',e=>{if(e.target===$('shiftPatternBackdrop'))closeShiftPatterns();});
+  $('closeShiftPatternEdit').addEventListener('click',closeShiftPatternEditor);
+  $('shiftPatternEditBackdrop').addEventListener('click',e=>{if(e.target===$('shiftPatternEditBackdrop'))closeShiftPatternEditor();});
+  $('addShiftBtn').addEventListener('click',()=>{
+    if(!state.shiftPatterns.length){openShiftPatterns();showToast('先にシフトパターンを登録してください');return;}
+    openShiftRegister();
+  });
+  $('closeShiftRegister').addEventListener('click',closeShiftRegister);
+  $('shiftRegisterBackdrop').addEventListener('click',e=>{if(e.target===$('shiftRegisterBackdrop'))closeShiftRegister();});
+  $('addBtn').addEventListener('click',()=>{
+    if(currentView==='shift'){
+      if(!state.shiftPatterns.length){openShiftPatterns();showToast('先にシフトパターンを登録してください');}
+      else openShiftRegister();
+    }else openForm(currentView==='cars'?'reservation':'event');
+  });
+  $('closeForm').addEventListener('click',closeForm);$('formBackdrop').addEventListener('click',e=>{if(e.target===$('formBackdrop'))closeForm();});
+  $('closeMemberDetail').addEventListener('click',closeMemberDetail);$('memberDetailBackdrop').addEventListener('click',e=>{if(e.target===$('memberDetailBackdrop'))closeMemberDetail();});
+  $('settingsBtn').addEventListener('click',openSettings);$('closeSettings').addEventListener('click',closeSettings);$('settingsBackdrop').addEventListener('click',e=>{if(e.target===$('settingsBackdrop'))closeSettings();});$('saveSettings').addEventListener('click',saveSettings);
+  $('exportData').addEventListener('click',exportData);$('importDataBtn').addEventListener('click',()=>$('importFile').click());$('importFile').addEventListener('change',e=>importData(e.target.files[0]));
+  $('clearData').addEventListener('click',async()=>{
+    if(!confirm('家族全員の予定・車予約・シフトデータを削除します。シフトパターンの設定は残ります。この操作は取り消せません。よろしいですか？'))return;
+    try{
+      await updateCloudState(latest=>{latest.events=[];latest.reservations=[];latest.shifts=[];return latest;});
+      closeSettings();showToast('家族共有の予定・予約・シフトデータを削除しました');
+    }catch(error){handleCloudActionError(error);}
+  });
+  $('carFilters').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{carFilter=b.dataset.filter;$('carFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));renderReservations();}));
+
+  $('googleLoginBtn').addEventListener('click', async()=>{
+    $('googleLoginBtn').disabled = true;
+    showLoginStatus('Googleアカウントでログインしています…');
+    try{
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({prompt:'select_account'});
+      await signInWithPopup(auth, provider);
+    }catch(error){
+      console.error('Googleログインに失敗しました:', error);
+      showLoginScreen(cloudErrorMessage(error), true, !!auth.currentUser);
+    }finally{
+      $('googleLoginBtn').disabled = false;
+    }
+  });
+  async function performSignOut(){
+    try{
+      if(activeMemberDetail)closeMemberDetail();
+      if(unsubscribeSharedData){unsubscribeSharedData();unsubscribeSharedData=null;}
+      cloudReady=false;
+      await signOut(auth);
+    }catch(error){showLoginStatus(cloudErrorMessage(error),true,true);}
+  }
+  $('settingsSignOutBtn').addEventListener('click',performSignOut);
+  $('loginSignOutBtn').addEventListener('click',performSignOut);
+
+  onAuthStateChanged(auth, user=>{
+    currentUser = user;
+    if(unsubscribeSharedData){unsubscribeSharedData();unsubscribeSharedData=null;}
+    cloudReady = false;
+    if(!user){
+      showLoginScreen('家族として登録されたGoogleアカウントでログインしてください。');
+      $('googleLoginBtn').disabled=false;
+      return;
+    }
+    showLoginScreen('ログインしました。家族共有データのアクセス権を確認しています…', false, true);
+    startCloudSync(user);
+  });
+})();
+</script>
+</body>
+</html>
